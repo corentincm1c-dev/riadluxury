@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riad Zahir — Marrakech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sand:    #F0EAE0;
+    --terr:    #C08B6E;
+    --deep:    #1A1410;
+    --gold:    #B8965A;
+    --muted:   #7A6E65;
+    --white:   #FAF7F4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--sand);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR PERSONNALISÉ (style Samsara) ── */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor.expand {
+    width: 40px; height: 40px;
+    background: rgba(184,150,90,0.3);
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    mix-blend-mode: normal;
+    transition: background 0.6s;
+  }
+  nav.scrolled { background: rgba(26,20,16,0.92); backdrop-filter: blur(12px); }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  .nav-book {
+    font-size: 0.7rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    padding: 0.7rem 1.8rem;
+    cursor: none;
+    transition: all 0.4s;
+    text-decoration: none;
+  }
+  .nav-book:hover { background: var(--gold); color: var(--deep); }
+
+  /* ── HERO (style Samsara : vidéo plein écran + curseur circulaire) ── */
+  #hero {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    display: flex; align-items: flex-end;
+    padding: 0 4rem 5rem;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(26,20,16,0.1) 0%,
+      rgba(26,20,16,0.0) 40%,
+      rgba(26,20,16,0.6) 100%
+    ),
+    url('https://i.ibb.co/HDrN8Q1z/zakaria-zayane-R43-GFASFGWo-unsplash.jpg') center/cover no-repeat;
+    transform: scale(1.05);
+    will-change: transform;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .hero-title em { font-style: italic; color: var(--sand); }
+
+  .hero-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--sand);
+    opacity: 0;
+    transform: translateY(20px);
+    margin-top: 1.5rem;
+    max-width: 420px;
+    line-height: 1.9;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    right: 4rem; bottom: 5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+    opacity: 0;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: var(--gold);
+    transform-origin: top;
+    animation: scrollDown 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollDown {
+    0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* ── SECTION COMMUNE ── */
+  section { padding: 8rem 4rem; }
+
+  .section-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── INTRO (style Casa Angelina : gros texte éditorial + image côte à côte) ── */
+  #intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    background: var(--deep);
+  }
+
+  .intro-text {}
+  .intro-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 2rem;
+  }
+  .intro-headline em { font-style: italic; color: var(--terr); }
+
+  .intro-body {
+    font-size: 0.88rem;
+    line-height: 2;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+  }
+
+  .btn-outline {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--gold);
+    color: var(--gold);
+    text-decoration: none;
+    padding-bottom: 0.4rem;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .btn-outline:hover { color: var(--white); border-color: var(--white); }
+
+  .intro-image {
+    position: relative;
+    height: 600px;
+    overflow: hidden;
+  }
+  .intro-image img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transform: scale(1.08);
+    transition: transform 0.8s ease;
+  }
+  .intro-image:hover img { transform: scale(1.02); }
+
+  .intro-badge {
+    position: absolute;
+    bottom: 2rem; left: 2rem;
+    background: rgba(26,20,16,0.8);
+    border: 1px solid rgba(184,150,90,0.3);
+    backdrop-filter: blur(8px);
+    padding: 1.2rem 1.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--sand);
+  }
+  .intro-badge strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--gold);
+  }
+
+  /* ── CHIFFRES (style Casa Angelina : lettres espacées) ── */
+  #stats {
+    background: var(--sand);
+    color: var(--deep);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .stat-item {
+    padding: 4rem 3rem;
+    border-right: 1px solid rgba(26,20,16,0.1);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: var(--terr);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── CHAMBRES (style Samsara : grille de villas avec hover) ── */
+  #chambres {
+    background: var(--deep);
+  }
+  .chambres-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 4rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .chambres-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .chambre-card {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    cursor: none;
+  }
+  .chambre-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transform: scale(1.08);
+    transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+  }
+  .chambre-card:hover img { transform: scale(1.0); }
+
+  .chambre-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,20,16,0.85) 0%, transparent 60%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem;
+  }
+
+  .chambre-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .chambre-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .chambre-details {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    transform: translateY(10px);
+    opacity: 0;
+    transition: all 0.5s ease;
+  }
+  .chambre-card:hover .chambre-details { opacity: 1; transform: translateY(0); }
+
+  /* ── EXPÉRIENCES (style Casa Angelina : horizontal scroll) ── */
+  #experiences {
+    background: #120F0C;
+    overflow: hidden;
+  }
+  .exp-header { margin-bottom: 3rem; }
+
+  .exp-track {
+    display: flex;
+    gap: 2rem;
+    padding-bottom: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .exp-track::-webkit-scrollbar { display: none; }
+
+  .exp-card {
+    flex: 0 0 360px;
+    scroll-snap-align: start;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .exp-card img {
+    width: 100%; aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.05);
+    transition: transform 0.8s ease;
+  }
+  .exp-card:hover img { transform: scale(1.0); }
+
+  .exp-info {
+    padding: 1.5rem 0;
+  }
+  .exp-num {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .exp-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .exp-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ── CITATION (style Casa Angelina : texte géant centré) ── */
+  #citation {
+    background: var(--sand);
+    text-align: center;
+    padding: 10rem 4rem;
+  }
+
+  .citation-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    color: var(--deep);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    display: block;
+    overflow: hidden;
+  }
+  .citation-letter span { display: inline-block; }
+
+  .citation-author {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--terr);
+    margin-top: 3rem;
+  }
+
+  /* ── GALERIE (style Samsara : mosaïque avec parallax) ── */
+  #galerie {
+    background: var(--deep);
+    padding: 8rem 4rem;
+  }
+  .galerie-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 4px;
+  }
+  .galerie-item {
+    overflow: hidden;
+    position: relative;
+  }
+  .galerie-item:nth-child(1) { grid-row: span 2; }
+  .galerie-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.06);
+    transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    min-height: 250px;
+  }
+  .galerie-item:hover img { transform: scale(1.0); }
+
+  /* ── BOOKING (style Samsara : formulaire intégré en bas) ── */
+  #booking {
+    background: var(--terr);
+    padding: 5rem 4rem;
+    text-align: center;
+  }
+  .booking-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .booking-sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,247,244,0.6);
+    margin-bottom: 3rem;
+  }
+
+  .booking-form {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(26,20,16,0.2);
+  }
+
+  .form-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.5rem;
+    background: rgba(250,247,244,0.1);
+    border: none;
+    outline: none;
+    cursor: none;
+  }
+  .form-field label {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(250,247,244,0.5);
+    margin-bottom: 0.4rem;
+  }
+  .form-field input, .form-field select {
+    background: none;
+    border: none;
+    outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--white);
+    cursor: none;
+    -webkit-appearance: none;
+  }
+  .form-field input::placeholder { color: rgba(250,247,244,0.5); }
+  .form-field select option { color: var(--deep); }
+
+  .booking-submit {
+    background: var(--deep);
+    color: var(--gold);
+    border: none;
+    padding: 1.5rem 2.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s, color 0.3s;
+    font-family: 'Jost', sans-serif;
+  }
+  .booking-submit:hover { background: var(--gold); color: var(--deep); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0D0A08;
+    padding: 5rem 4rem 3rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+  .footer-brand .nav-logo { display: block; margin-bottom: 1.5rem; font-size: 1.3rem; }
+  .footer-brand p { font-size: 0.78rem; color: var(--muted); line-height: 1.9; }
+  .footer-col h4 {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.8rem; }
+  .footer-col ul a {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--sand); }
+
+  .footer-bottom {
+    background: #0D0A08;
+    border-top: 1px solid rgba(122,110,101,0.2);
+    padding: 1.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-bottom p { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--deep);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .loader-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .loader-bar {
+    width: 200px; height: 1px;
+    background: rgba(184,150,90,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .loader-bar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--gold);
+    animation: loadBar 2s ease-in-out forwards;
+  }
+  @keyframes loadBar {
+    to { left: 0; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 2rem; }
+    #intro { grid-template-columns: 1fr; gap: 3rem; }
+    #stats { grid-template-columns: repeat(2, 1fr); }
+    .chambres-grid { grid-template-columns: 1fr; }
+    .galerie-grid { grid-template-columns: 1fr 1fr; }
+    .galerie-item:nth-child(1) { grid-row: span 1; }
+    footer { grid-template-columns: 1fr 1fr; }
+    .booking-form { flex-direction: column; }
+    #hero { padding: 0 2rem 4rem; }
+    .hero-scroll { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Riad Zahir</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Riad <span>Zahir</span></a>
+  <ul class="nav-links">
+    <li><a href="#intro">Le Riad</a></li>
+    <li><a href="#chambres">Chambres</a></li>
+    <li><a href="#experiences">Expériences</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#booking">Contact</a></li>
+  </ul>
+  <a href="#booking" class="nav-book">Réserver</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Médina de Marrakech — Maroc</p>
+    <h1 class="hero-title">Au cœur de<br>la <em>médina</em><br>ancienne</h1>
+    <p class="hero-sub">Un riad de caractère niché dans les ruelles de la médina, à deux pas de Jemaa el-Fna. Patio aux palmiers, bassins d'eau, hospitalité marocaine authentique.</p>
+  </div>
+  <div class="hero-scroll">
+    <span>Découvrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="intro-text" data-reveal>
+    <p class="section-eyebrow">L'histoire</p>
+    <h2 class="intro-headline">
+      Un <em>sanctuaire</em><br>hors du temps
+    </h2>
+    <p class="intro-body">
+      Le Riad Zahir vous accueille au cœur de la médina ancienne de Marrakech, à seulement 10 minutes à pied de la place Jemaa el-Fna et de la mosquée de la Koutoubia. Ses murs de pisé rose, son patio planté de palmiers et son bassin profond ont traversé les siècles.
+    </p>
+    <p class="intro-body" style="margin-top:-1rem;">
+      Chaque chambre, décorée dans un style marocain traditionnel, s'ouvre sur le patio et sur le murmure de l'eau. Ici, le temps s'étire. Le bruit de la médina s'efface. Il ne reste que l'essentiel.
+    </p>
+    <a href="#chambres" class="btn-outline">Découvrir les chambres</a>
+  </div>
+  <div class="intro-image" data-reveal>
+    <img src="https://i.ibb.co/RTW5kJ6x/photoriadenbasjpeg.jpg">
+    <div class="intro-badge">
+      <strong>4 ★</strong>
+      Médina de Marrakech
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-item" data-reveal>
+    <div class="stat-num">10<small style="font-size:1.5rem">min</small></div>
+    <div class="stat-label">De Jemaa el-Fna</div>
+  </div>
+  <div class="stat-item" data-reveal>
+    <div class="stat-num">8</div>
+    <div class="stat-label">Chambres & Suites</div>
+  </div>
+  <div class="stat-item" data-reveal>
+    <div class="stat-num">XII<sup style="font-size:1.2rem">e</sup></div>
+    <div class="stat-label">Siècle, médina classée</div>
+  </div>
+  <div class="stat-item" data-reveal>
+    <div class="stat-num">4.8</div>
+    <div class="stat-label">Note moyenne</div>
+  </div>
+</div>
+
+<!-- CHAMBRES -->
+<section id="chambres">
+  <div class="chambres-header">
+    <div>
+      <p class="section-eyebrow">Hébergement</p>
+      <h2 class="section-title">Chambres<br>& Suites</h2>
+    </div>
+    <a href="#booking" class="btn-outline">Voir la disponibilité</a>
+  </div>
+  <div class="chambres-grid">
+    <div class="chambre-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?w=700&q=80" alt="Suite Royale">
+      <div class="chambre-overlay">
+        <p class="chambre-tag">Suite — Vue patio</p>
+        <h3 class="chambre-name">Suite Royale</h3>
+        <p class="chambre-details">45 m² · 2 adultes · Bain marocain traditionnel</p>
+      </div>
+    </div>
+    <div class="chambre-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=700&q=80" alt="Chambre Jasmin">
+      <div class="chambre-overlay">
+        <p class="chambre-tag">Chambre — Vue jardin</p>
+        <h3 class="chambre-name">Chambre Jasmin</h3>
+        <p class="chambre-details">28 m² · 2 adultes · Zelliges authentiques</p>
+      </div>
+    </div>
+    <div class="chambre-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=700&q=80" alt="Suite Terrasse">
+      <div class="chambre-overlay">
+        <p class="chambre-tag">Suite — Terrasse privée</p>
+        <h3 class="chambre-name">Suite Terrasse</h3>
+        <p class="chambre-details">55 m² · 2 adultes · Vue sur les toits & l'Atlas</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPÉRIENCES -->
+<section id="experiences">
+  <div class="exp-header">
+    <p class="section-eyebrow">Art de vivre</p>
+    <h2 class="section-title" style="color:var(--white);">Expériences<br><em style="font-family:'Cormorant Garamond',serif; color:var(--terr);">inoubliables</em></h2>
+  </div>
+  <div class="exp-track">
+    <div class="exp-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1539614474468-f423a2d2270c?w=600&q=80" alt="Hammam traditionnel">
+      <div class="exp-info">
+        <p class="exp-num">01</p>
+        <h3 class="exp-title">Hammam traditionnel</h3>
+        <p class="exp-desc">Un rituel de purification marocain ancestral. Gommage au savon beldi, masque à l'argile rhassoul et massage à l'huile d'argan.</p>
+      </div>
+    </div>
+    <div class="exp-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80" alt="Cours de cuisine">
+      <div class="exp-info">
+        <p class="exp-num">02</p>
+        <h3 class="exp-title">Cours de cuisine</h3>
+        <p class="exp-desc">Apprenez à préparer un tajine d'agneau aux pruneaux ou une pastilla au pigeon avec notre cheffe, dans les cuisines du riad.</p>
+      </div>
+    </div>
+    <div class="exp-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" alt="Visite médina privée">
+      <div class="exp-info">
+        <p class="exp-num">03</p>
+        <h3 class="exp-title">Visite privée médina</h3>
+        <p class="exp-desc">Un guide local expert vous emmène découvrir les souks, les tanneries de Chouara et les palais cachés de la vieille ville.</p>
+      </div>
+    </div>
+    <div class="exp-card" data-reveal>
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Excursion Atlas">
+      <div class="exp-info">
+        <p class="exp-num">04</p>
+        <h3 class="exp-title">Excursion Haut-Atlas</h3>
+        <p class="exp-desc">Partez à la journée vers les villages berbères des montagnes de l'Atlas, avec déjeuner chez l'habitant et panorama exceptionnel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CITATION -->
+<section id="citation">
+  <p class="section-eyebrow" style="color:var(--terr); margin-bottom:2rem;">Ce que disent nos hôtes</p>
+  <div class="citation-text">
+    <span class="citation-letter" id="citLine1">&ldquo; Un riad hors du temps.</span>
+    <span class="citation-letter" id="citLine2">Le plus beau séjour</span>
+    <span class="citation-letter" id="citLine3">de notre vie. &rdquo;</span>
+  </div>
+  <p class="citation-author">— Sophie & Marc, Paris · Séjour lune de miel</p>
+</section>
+
+<!-- GALERIE -->
+<section id="galerie">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:3rem;">
+    <div>
+      <p class="section-eyebrow">Atmosphères</p>
+      <h2 class="section-title">Galerie</h2>
+    </div>
+    <a href="https://www.instagram.com/" class="btn-outline" target="_blank">Instagram @riad.zahir</a>
+  </div>
+  <div class="galerie-grid">
+    <div class="galerie-item">
+      <img src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=900&q=80" alt="Patio" style="min-height:600px;">
+    </div>
+    <div class="galerie-item">
+      <img src="https://images.unsplash.com/photo-1539614474468-f423a2d2270c?w=500&q=80" alt="Hammam">
+    </div>
+    <div class="galerie-item">
+      <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=500&q=80" alt="Medina">
+    </div>
+    <div class="galerie-item">
+      <img src="https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?w=500&q=80" alt="Suite">
+    </div>
+    <div class="galerie-item">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80" alt="Cuisine">
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <p class="booking-sub">Réservation directe</p>
+  <h2 class="booking-title">Préparez votre séjour</h2>
+  <p class="booking-sub" style="margin-bottom:3rem; font-size:0.7rem;">36, Derb Sidi Bou Ameur · Riad Laarouss · Médina · Marrakech</p>
+  <div class="booking-form">
+    <div class="form-field">
+      <label>Arrivée</label>
+      <input type="date" placeholder="jj/mm/aaaa">
+    </div>
+    <div class="form-field">
+      <label>Départ</label>
+      <input type="date" placeholder="jj/mm/aaaa">
+    </div>
+    <div class="form-field">
+      <label>Voyageurs</label>
+      <select>
+        <option>1 adulte</option>
+        <option>2 adultes</option>
+        <option>3 adultes</option>
+        <option>4 adultes</option>
+      </select>
+    </div>
+    <button class="booking-submit">Vérifier disponibilité →</button>
+  </div>
+  <p style="font-size:0.65rem; color:rgba(250,247,244,0.45); margin-top:1.5rem; letter-spacing:0.1em;">
+    ou contactez-nous : +212 524 XXXXXX · riadzahir@gmail.com
+  </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">Riad <span>Zahir</span></a>
+    <p>Un riad de caractère au cœur de la médina ancienne de Marrakech. Décoration traditionnelle, hospitalité authentique, sérénité absolue.</p>
+    <div style="display:flex; gap:1.5rem; margin-top:2rem;">
+      <a href="#" style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); text-decoration:none;">Instagram</a>
+      <a href="#" style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); text-decoration:none;">Facebook</a>
+      <a href="#" style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); text-decoration:none;">TripAdvisor</a>
+    </div>
+  </div>
+  <div class="footer-col">
+    <h4>Le Riad</h4>
+    <ul>
+      <li><a href="#">Notre histoire</a></li>
+      <li><a href="#">Chambres & Suites</a></li>
+      <li><a href="#">Le Patio</a></li>
+      <li><a href="#">La Terrasse</a></li>
+      <li><a href="#">Le Hammam</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Expériences</h4>
+    <ul>
+      <li><a href="#">Cours de cuisine</a></li>
+      <li><a href="#">Visite médina</a></li>
+      <li><a href="#">Excursion Atlas</a></li>
+      <li><a href="#">Spa & Bien-être</a></li>
+      <li><a href="#">Transferts</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Informations</h4>
+    <ul>
+      <li><a href="#">Réservation</a></li>
+      <li><a href="#">Comment venir</a></li>
+      <li><a href="#">Politique d'annulation</a></li>
+      <li><a href="#">FAQ</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 Riad Zahir — Marrakech, Maroc</p>
+  <p style="font-size:0.6rem; letter-spacing:0.15em; color:var(--muted);">36, Derb Sidi Bou Ameur · Riad Laarouss · Médina · 40000 Marrakech</p>
+</div>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.15, ease: 'none' });
+});
+document.querySelectorAll('a, button, .chambre-card, .exp-card, .galerie-item').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+});
+
+/* ── LOADER ── */
+window.addEventListener('load', () => {
+  gsap.to('#loader', {
+    opacity: 0, duration: 0.8, delay: 2.2, ease: 'power2.inOut',
+    onComplete: () => {
+      document.getElementById('loader').style.display = 'none';
+      initHeroAnim();
+    }
+  });
+});
+
+/* ── HERO ANIMATION (style Samsara : éléments entrent un par un) ── */
+function initHeroAnim() {
+  const tl = gsap.timeline();
+  tl.to('.hero-eyebrow', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' })
+    .to('.hero-title',   { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.6')
+    .to('.hero-sub',     { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.6')
+    .to('.hero-scroll',  { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.4');
+}
+
+/* ── HERO PARALLAX ── */
+gsap.to('#heroBg', {
+  yPercent: 20,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: true
+  }
+});
+
+/* ── NAV SCROLL ── */
+ScrollTrigger.create({
+  start: 'top -80',
+  onUpdate: self => {
+    document.getElementById('navbar').classList.toggle('scrolled', self.progress > 0);
+  }
+});
+
+/* ── REVEAL AU SCROLL (style Casa Angelina) ── */
+gsap.utils.toArray('[data-reveal]').forEach((el, i) => {
+  gsap.from(el, {
+    opacity: 0,
+    y: 50,
+    duration: 1.2,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 82%',
+      toggleActions: 'play none none none'
+    },
+    delay: i % 3 * 0.15
+  });
+});
+
+/* ── CITATION LETTER BY LETTER (style Casa Angelina) ── */
+['#citLine1', '#citLine2', '#citLine3'].forEach((id, i) => {
+  const el = document.querySelector(id);
+  const text = el.textContent;
+  el.innerHTML = text.split('').map(c =>
+    c === ' ' ? '<span style="display:inline">&nbsp;</span>' :
+    `<span style="display:inline-block">${c}</span>`
+  ).join('');
+
+  gsap.from(el.querySelectorAll('span'), {
+    opacity: 0,
+    y: 80,
+    rotateX: -40,
+    stagger: 0.03,
+    duration: 0.8,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '#citation',
+      start: 'top 70%'
+    },
+    delay: i * 0.4
+  });
+});
+
+/* ── STATS COMPTEUR ── */
+gsap.utils.toArray('.stat-num').forEach(el => {
+  const final = el.textContent.replace(/[^0-9.]/g, '');
+  if (!final) return;
+  const suffix = el.innerHTML.replace(final, '');
+  gsap.from({ val: 0 }, {
+    val: parseFloat(final),
+    duration: 2,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 85%' },
+    onUpdate: function() {
+      const v = this.targets()[0].val;
+      el.innerHTML = (Number.isInteger(parseFloat(final)) ? Math.round(v) : v.toFixed(1)) + suffix;
+    }
+  });
+});
+
+/* ── GALERIE PARALLAX (images se décalent légèrement au scroll) ── */
+gsap.utils.toArray('.galerie-item img').forEach((img, i) => {
+  gsap.to(img, {
+    yPercent: i % 2 === 0 ? -8 : 8,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: img.parentElement,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 1.5
+    }
+  });
+});
+
+/* ── SMOOTH NAV LINKS ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    e.preventDefault();
+    const target = document.querySelector(id);
+    if (target) gsap.to(window, { scrollTo: target, duration: 1.2, ease: 'power3.inOut' });
+  });
+});
+</script>
+<!-- GSAP ScrollTo -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+</body>
+</html>
